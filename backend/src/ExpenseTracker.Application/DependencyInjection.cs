@@ -1,3 +1,5 @@
+using ExpenseTracker.Application.Interfaces;
+using ExpenseTracker.Application.Services;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ExpenseTracker.Application;
@@ -6,7 +8,9 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddApplicationServices(this IServiceCollection services)
     {
-        // Register application services here
+        services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<ICategoryService, CategoryService>();
+
         return services;
     }
 }

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using ExpenseTracker.Application.Exceptions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 
@@ -24,7 +25,7 @@ public class GlobalExceptionMiddleware
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "An unhandled exception occurred.");
+            _logger.LogError(ex, "An exception occurred.");
             await HandleExceptionAsync(context, ex);
         }
     }
@@ -32,12 +33,25 @@ public class GlobalExceptionMiddleware
     private static Task HandleExceptionAsync(HttpContext context, Exception exception)
     {
         context.Response.ContentType = "application/json";
-        context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
+
+        context.Response.StatusCode = exception switch
+        {
+            BadRequestException => (int)HttpStatusCode.BadRequest,
+            UnauthorizedException => (int)HttpStatusCode.Unauthorized,
+            NotFoundException => (int)HttpStatusCode.NotFound,
+            _ => (int)HttpStatusCode.InternalServerError
+        };
 
         var result = JsonSerializer.Serialize(new
         {
-            error = "An unexpected error occurred.",
-            details = exception.Message // In a real app, only show details in development
+            error = exception switch
+            {
+                BadRequestException => "Bad Request",
+                UnauthorizedException => "Unauthorized",
+                NotFoundException => "Not Found",
+                _ => "Internal Server Error"
+            },
+            message = exception.Message
         });
 
         return context.Response.WriteAsync(result);
