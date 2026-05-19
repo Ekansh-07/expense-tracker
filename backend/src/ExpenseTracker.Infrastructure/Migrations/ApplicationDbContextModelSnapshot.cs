@@ -46,14 +46,80 @@ namespace ExpenseTracker.Infrastructure.Migrations
                     b.Property<int>("Type")
                         .HasColumnType("integer");
 
-                    b.Property<Guid>("UserId")
+                    b.Property<Guid?>("UserId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId", "Name");
 
                     b.ToTable("Categories");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-1111-111111111111"),
+                            Color = "#FF9500",
+                            Icon = "food",
+                            Name = "Food & Dining",
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-2222-222222222222"),
+                            Color = "#5AC8FA",
+                            Icon = "flash",
+                            Name = "Utilities",
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("33333333-3333-3333-3333-333333333333"),
+                            Color = "#5856D6",
+                            Icon = "car",
+                            Name = "Transportation",
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("44444444-4444-4444-4444-444444444444"),
+                            Color = "#FF2D55",
+                            Icon = "home",
+                            Name = "Housing",
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("55555555-5555-5555-5555-555555555555"),
+                            Color = "#AF52DE",
+                            Icon = "play",
+                            Name = "Entertainment",
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("66666666-6666-6666-6666-666666666666"),
+                            Color = "#34C759",
+                            Icon = "cash",
+                            Name = "Salary",
+                            Type = 0
+                        },
+                        new
+                        {
+                            Id = new Guid("77777777-7777-7777-7777-777777777777"),
+                            Color = "#FFCC00",
+                            Icon = "briefcase",
+                            Name = "Freelance",
+                            Type = 0
+                        },
+                        new
+                        {
+                            Id = new Guid("88888888-8888-8888-8888-888888888888"),
+                            Color = "#007AFF",
+                            Icon = "trending-up",
+                            Name = "Investments",
+                            Type = 0
+                        });
                 });
 
             modelBuilder.Entity("ExpenseTracker.Domain.Entities.Transaction", b =>
@@ -74,6 +140,9 @@ namespace ExpenseTracker.Infrastructure.Migrations
                     b.Property<DateTime>("Date")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Note")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
@@ -90,6 +159,8 @@ namespace ExpenseTracker.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
+
+                    b.HasIndex("UserId", "CategoryId");
 
                     b.HasIndex("UserId", "Date");
 
@@ -314,8 +385,7 @@ namespace ExpenseTracker.Infrastructure.Migrations
                     b.HasOne("ExpenseTracker.Domain.Entities.User", "User")
                         .WithMany("Categories")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("User");
                 });

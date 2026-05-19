@@ -14,19 +14,20 @@ public class CategoryRepository : ICategoryRepository
         _context = context;
     }
 
-    public async Task<Category?> GetByIdAsync(Guid id)
-    {
-        return await _context.Categories.FindAsync(id);
-    }
-
-    public async Task<IEnumerable<Category>> GetAllByUserIdAsync(Guid userId)
+    public async Task<IEnumerable<Category>> GetAllAsync(Guid userId)
     {
         return await _context.Categories
-            .Where(c => c.UserId == userId)
+            .Where(c => c.UserId == userId || c.UserId == null)
             .ToListAsync();
     }
 
-    public async Task<Category> AddAsync(Category category)
+    public async Task<Category?> GetByIdAsync(Guid id, Guid userId)
+    {
+        return await _context.Categories
+            .FirstOrDefaultAsync(c => c.Id == id && (c.UserId == userId || c.UserId == null));
+    }
+
+    public async Task<Category> CreateAsync(Category category)
     {
         _context.Categories.Add(category);
         await _context.SaveChangesAsync();
@@ -43,5 +44,11 @@ public class CategoryRepository : ICategoryRepository
     {
         _context.Categories.Remove(category);
         await _context.SaveChangesAsync();
+    }
+
+    public async Task<bool> HasTransactionsAsync(Guid categoryId)
+    {
+        return await _context.Transactions
+            .AnyAsync(t => t.CategoryId == categoryId);
     }
 }

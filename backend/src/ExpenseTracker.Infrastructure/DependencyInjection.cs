@@ -38,6 +38,8 @@ public static class DependencyInjection
         // Register repositories and infrastructure services
         services.AddScoped<ExpenseTracker.Application.Interfaces.ITokenService, ExpenseTracker.Infrastructure.Services.TokenService>();
         services.AddScoped<ExpenseTracker.Application.Interfaces.ICategoryRepository, ExpenseTracker.Infrastructure.Repositories.CategoryRepository>();
+        services.AddScoped<ExpenseTracker.Application.Interfaces.ITransactionRepository, ExpenseTracker.Infrastructure.Repositories.TransactionRepository>();
+        services.AddScoped<ExpenseTracker.Application.Interfaces.IAnalyticsService, ExpenseTracker.Infrastructure.Services.AnalyticsService>();
 
         return services;
     }

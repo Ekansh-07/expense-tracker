@@ -4,9 +4,9 @@ namespace ExpenseTracker.Application.Interfaces;
 
 public interface ICategoryService
 {
-    Task<IEnumerable<CategoryDto>> GetAllCategoriesAsync(Guid userId);
-    Task<CategoryDto?> GetCategoryByIdAsync(Guid id, Guid userId);
-    Task<CategoryDto> CreateCategoryAsync(CreateCategoryRequest request, Guid userId);
-    Task<bool> UpdateCategoryAsync(Guid id, UpdateCategoryRequest request, Guid userId);
-    Task<bool> DeleteCategoryAsync(Guid id, Guid userId);
+    Task<IEnumerable<CategoryDto>> GetCategoriesAsync(Guid userId);
+    Task<CategoryDto?> GetCategoryByIdAsync(Guid userId, Guid id);
+    Task<CategoryDto> CreateCategoryAsync(Guid userId, CreateCategoryDto dto);
+    Task<CategoryDto> UpdateCategoryAsync(Guid userId, Guid id, UpdateCategoryDto dto);
+    Task DeleteCategoryAsync(Guid userId, Guid id);
 }

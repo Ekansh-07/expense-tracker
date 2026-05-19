@@ -25,40 +25,38 @@ public class CategoriesController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetAll()
+    public async Task<IActionResult> GetAllAsync()
     {
-        var categories = await _categoryService.GetAllCategoriesAsync(GetUserId());
+        var categories = await _categoryService.GetCategoriesAsync(GetUserId());
         return Ok(categories);
     }
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> GetById(Guid id)
+    public async Task<IActionResult> GetByIdAsync(Guid id)
     {
-        var category = await _categoryService.GetCategoryByIdAsync(id, GetUserId());
+        var category = await _categoryService.GetCategoryByIdAsync(GetUserId(), id);
         if (category == null) return NotFound();
         return Ok(category);
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create(CreateCategoryRequest request)
+    public async Task<IActionResult> CreateAsync(CreateCategoryDto dto)
     {
-        var category = await _categoryService.CreateCategoryAsync(request, GetUserId());
-        return CreatedAtAction(nameof(GetById), new { id = category.Id }, category);
+        var category = await _categoryService.CreateCategoryAsync(GetUserId(), dto);
+        return CreatedAtAction(nameof(GetByIdAsync), new { id = category.Id }, category);
     }
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> Update(Guid id, UpdateCategoryRequest request)
+    public async Task<IActionResult> UpdateAsync(Guid id, UpdateCategoryDto dto)
     {
-        var success = await _categoryService.UpdateCategoryAsync(id, request, GetUserId());
-        if (!success) return NotFound();
-        return NoContent();
+        var category = await _categoryService.UpdateCategoryAsync(GetUserId(), id, dto);
+        return Ok(category);
     }
 
     [HttpDelete("{id}")]
-    public async Task<IActionResult> Delete(Guid id)
+    public async Task<IActionResult> DeleteAsync(Guid id)
     {
-        var success = await _categoryService.DeleteCategoryAsync(id, GetUserId());
-        if (!success) return NotFound();
+        await _categoryService.DeleteCategoryAsync(GetUserId(), id);
         return NoContent();
     }
 }

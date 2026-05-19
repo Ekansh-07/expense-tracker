@@ -1,4 +1,5 @@
 using ExpenseTracker.Domain.Entities;
+using ExpenseTracker.Domain.Enums;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -35,12 +36,28 @@ public class ApplicationDbContext : IdentityDbContext<User, IdentityRole<Guid>, 
             entity.Property(c => c.Name).IsRequired().HasMaxLength(100);
             entity.Property(c => c.Color).HasMaxLength(20);
             entity.Property(c => c.Icon).HasMaxLength(50);
+            entity.Property(c => c.UserId).IsRequired(false);
             
             // User -> Categories relationship
             entity.HasOne(c => c.User)
                   .WithMany(u => u.Categories)
                   .HasForeignKey(c => c.UserId)
                   .OnDelete(DeleteBehavior.Cascade);
+
+            // Indexes
+            entity.HasIndex(c => new { c.UserId, c.Name });
+
+            // Seeding default system categories (UserId = null)
+            entity.HasData(
+                new Category { Id = Guid.Parse("11111111-1111-1111-1111-111111111111"), UserId = null, Name = "Food & Dining", Color = "#FF9500", Icon = "food", Type = TransactionType.Expense },
+                new Category { Id = Guid.Parse("22222222-2222-2222-2222-222222222222"), UserId = null, Name = "Utilities", Color = "#5AC8FA", Icon = "flash", Type = TransactionType.Expense },
+                new Category { Id = Guid.Parse("33333333-3333-3333-3333-333333333333"), UserId = null, Name = "Transportation", Color = "#5856D6", Icon = "car", Type = TransactionType.Expense },
+                new Category { Id = Guid.Parse("44444444-4444-4444-4444-444444444444"), UserId = null, Name = "Housing", Color = "#FF2D55", Icon = "home", Type = TransactionType.Expense },
+                new Category { Id = Guid.Parse("55555555-5555-5555-5555-555555555555"), UserId = null, Name = "Entertainment", Color = "#AF52DE", Icon = "play", Type = TransactionType.Expense },
+                new Category { Id = Guid.Parse("66666666-6666-6666-6666-666666666666"), UserId = null, Name = "Salary", Color = "#34C759", Icon = "cash", Type = TransactionType.Income },
+                new Category { Id = Guid.Parse("77777777-7777-7777-7777-777777777777"), UserId = null, Name = "Freelance", Color = "#FFCC00", Icon = "briefcase", Type = TransactionType.Income },
+                new Category { Id = Guid.Parse("88888888-8888-8888-8888-888888888888"), UserId = null, Name = "Investments", Color = "#007AFF", Icon = "trending-up", Type = TransactionType.Income }
+            );
         });
 
         // Transaction configurations
@@ -62,8 +79,12 @@ public class ApplicationDbContext : IdentityDbContext<User, IdentityRole<Guid>, 
                   .HasForeignKey(t => t.CategoryId)
                   .OnDelete(DeleteBehavior.Restrict); // Prevent deleting category if it has transactions
 
-            // Index for faster queries
+            // Soft delete filter
+            entity.HasQueryFilter(t => !t.IsDeleted);
+
+            // Indexes for faster queries
             entity.HasIndex(t => new { t.UserId, t.Date });
+            entity.HasIndex(t => new { t.UserId, t.CategoryId });
         });
     }
 }

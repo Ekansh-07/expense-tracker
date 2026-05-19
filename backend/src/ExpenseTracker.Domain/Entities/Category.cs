@@ -5,7 +5,7 @@ namespace ExpenseTracker.Domain.Entities;
 public class Category
 {
     public Guid Id { get; set; } = Guid.NewGuid();
-    public Guid UserId { get; set; }
+    public Guid? UserId { get; set; }
     public required string Name { get; set; }
     public required string Color { get; set; }
     public required string Icon { get; set; }
